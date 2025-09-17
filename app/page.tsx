@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Shield, AlertTriangle, MessageCircle, Github } from "lucide-react";
 
 import HeroArt from "@/components/hero-art";
@@ -13,16 +11,6 @@ import FeatureCard from "@/components/feature-card";
 import KpiRing from "@/components/kpi-ring";
 import Section from "@/components/section";
 import { motionPresets, viewportSettings } from "@/lib/motion";
-
-type Decision = {
-  risk_level: "Low" | "Medium" | "High";
-  confidence: number;
-  reasons: { code: string; detail: string }[];
-  advice?: string[];
-  kb_refs?: string[];
-  notify_template?: string;
-  matched_rule?: string | null;
-} | null;
 
 const features = [
   { icon: Shield, title: "Real-time Voice & Text Protection", description: "Detects scams in calls, SMS, WhatsApp instantly." },
@@ -39,40 +27,6 @@ const kpis = [
 ];
 
 export default function HomePage() {
-  // --- Detection form state ---
-  const [text, setText] = useState("Your KYC is expired. Click this link to update now.");
-  const [channel, setChannel] = useState<"call" | "sms" | "whatsapp">("sms");
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<Decision>(null);
-  const [open, setOpen] = useState(false);
-
-  async function onCheck() {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/decide", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, channel, lang: "en" }),
-      });
-      const data = await res.json();
-      setResult(data?.result || null);
-      setOpen(true);
-    } catch (e) {
-      console.error(e);
-      setResult(null);
-      setOpen(true);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const riskColor =
-    result?.risk_level === "High"
-      ? "bg-rose-500/15 text-rose-300 border-rose-400/30"
-      : result?.risk_level === "Medium"
-      ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
-      : "bg-emerald-500/15 text-emerald-300 border-emerald-400/30";
-
   return (
     <div className="min-h-screen bg-[#0B0F14] text-white overflow-x-hidden">
       {/* Background Grid */}
@@ -118,19 +72,19 @@ export default function HomePage() {
               <motion.div variants={motionPresets.staggerContainer} className="text-center flex flex-col justify-center items-center">
                 <motion.h1
                   variants={motionPresets.fadeUp}
-                  className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance text-glow-cyan max-w-xl mx-auto mb-6 mt-4 px-0 py-0 text-center"
+                  className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance text-glow-cyan max-w-xl mx-auto mb-6 mt-4"
                 >
                   AI Scam Shield
                 </motion.h1>
 
                 <motion.p
                   variants={motionPresets.fadeUp}
-                  className="text-lg sm:text-xl text-white/80 text-pretty mb-8 max-w-xl mx-auto text-center"
+                  className="text-lg sm:text-xl text-white/80 text-pretty mb-8 max-w-xl mx-auto"
                 >
                   Real-time RAG-powered LLM protection against fraud, threat, and scam calls.
                 </motion.p>
 
-                {/* CTA buttons */}
+                {/* CTAs */}
                 <motion.div variants={motionPresets.fadeUp} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                   <Button
                     size="lg"
@@ -150,38 +104,6 @@ export default function HomePage() {
                       View GitHub
                     </Link>
                   </Button>
-                </motion.div>
-
-                {/* === New: Quick Checker box === */}
-                <motion.div
-                  variants={motionPresets.fadeUp}
-                  className="mt-8 w-full max-w-xl rounded-2xl border border-white/10 bg-white/5 p-4 text-left"
-                >
-                  <label className="block text-sm text-white/70 mb-2">Paste a suspicious message or call transcript</label>
-                  <textarea
-                    className="w-full rounded-md bg-black/30 p-3 text-sm outline-none border border-white/10 focus:border-[#00E5FF]/50"
-                    rows={4}
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder="e.g., Your account will be blocked. Share OTP now to continue."
-                  />
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <ChannelChip value="call" active={channel === "call"} onClick={() => setChannel("call")} />
-                    <ChannelChip value="sms" active={channel === "sms"} onClick={() => setChannel("sms")} />
-                    <ChannelChip value="whatsapp" active={channel === "whatsapp"} onClick={() => setChannel("whatsapp")} />
-                    <div className="grow" />
-                    <Button onClick={onCheck} disabled={loading} className="glow-cyan">
-                      {loading ? "Checking..." : "Check"}
-                    </Button>
-                  </div>
-
-                  {/* Inline compact result pill */}
-                  {result && (
-                    <div className={`mt-3 inline-flex items-center gap-3 rounded-full border px-3 py-1 text-sm ${riskColor}`}>
-                      <strong>Risk:</strong> {result.risk_level} • {Math.round(result.confidence * 100)}%
-                      {result.matched_rule && <span className="opacity-70">({result.matched_rule})</span>}
-                    </div>
-                  )}
                 </motion.div>
               </motion.div>
 
@@ -287,58 +209,6 @@ export default function HomePage() {
         </motion.section>
       </main>
 
-      {/* Modal alert with decision details */}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md border-white/10 bg-[#0B0F14]/95 text-slate-200">
-          <DialogHeader>
-            <DialogTitle className="text-white">Decision</DialogTitle>
-            <DialogDescription className="text-slate-400">
-              {result ? "Based on your input, here’s the assessment:" : "No decision available."}
-            </DialogDescription>
-          </DialogHeader>
-
-          {result ? (
-            <div className="space-y-3">
-              <div className={`inline-flex items-center gap-3 rounded-full border px-3 py-1 text-sm ${riskColor}`}>
-                <strong>Risk:</strong> {result.risk_level} • {Math.round(result.confidence * 100)}%
-                {result.matched_rule && <span className="opacity-70">({result.matched_rule})</span>}
-              </div>
-
-              <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm">
-                <div className="mb-1 font-medium text-slate-200">Reasons</div>
-                <ul className="list-disc pl-5 text-slate-300">
-                  {result.reasons.map((r) => (
-                    <li key={r.code}>
-                      <span className="font-semibold text-slate-200">{r.code}</span> — {r.detail}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {result.advice?.length ? (
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm">
-                  <div className="mb-1 font-medium text-slate-200">Advice</div>
-                  <ul className="list-disc pl-5 text-slate-300">
-                    {result.advice.map((a, i) => (
-                      <li key={i}>{a}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              {result.notify_template && (
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm">
-                  <div className="mb-1 font-medium text-slate-200">Alert</div>
-                  <p className="text-slate-300">{result.notify_template}</p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-300">Could not compute a decision.</p>
-          )}
-        </DialogContent>
-      </Dialog>
-
       {/* Footer */}
       <footer className="relative px-4 sm:px-6 lg:px-8 py-12 border-t border-white/10" role="contentinfo">
         <div className="max-w-7xl mx-auto">
@@ -375,30 +245,5 @@ export default function HomePage() {
         </div>
       </footer>
     </div>
-  );
-}
-
-/* Small chip for channel selection */
-function ChannelChip({
-  value,
-  active,
-  onClick,
-}: {
-  value: "call" | "sms" | "whatsapp";
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-xs uppercase tracking-wide ${
-        active
-          ? "border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#7CE9F7]"
-          : "border-white/15 bg-white/5 text-white/70 hover:bg-white/10"
-      }`}
-    >
-      {value}
-    </button>
   );
 }
