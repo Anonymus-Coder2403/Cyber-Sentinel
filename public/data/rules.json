@@ -237,7 +237,7 @@
       "renew tell the otp",
       "otp sent on number",
       "share otp to renew",
-      "card renewal otp"
+      "card renewal otp"  
     ]
   },
   "then": {
