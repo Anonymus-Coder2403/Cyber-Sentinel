@@ -1,103 +1,321 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import { motion } from "framer-motion"
+import { Button } from "@/components/ui/button"
+import { Shield, AlertTriangle, MessageCircle, Github } from "lucide-react"
+import Link from "next/link"
+import HeroArt from "@/components/hero-art"
+import FeatureCard from "@/components/feature-card"
+import KpiRing from "@/components/kpi-ring"
+import Section from "@/components/section"
+import { motionPresets, viewportSettings } from "@/lib/motion"
+
+const features = [
+  {
+    icon: Shield,
+    title: "Real-time Voice & Text Protection",
+    description: "Detects scams in calls, SMS, WhatsApp instantly.",
+  },
+  {
+    icon: AlertTriangle,
+    title: "Explainable Alerts",
+    description: "Risk level, confidence, and reason codes.",
+  },
+  {
+    icon: MessageCircle,
+    title: "One-Tap Safe Actions",
+    description: "Safe replies, helplines, evidence logging.",
+  },
+]
+
+const workflowSteps = ["Capture", "AI Analysis", "KB Cross-Check (CERT-In/RBI)", "User Alert", "Safe Responses"]
+
+const kpis = [
+  {
+    value: "≤1.5s",
+    label: "Alert Speed Target",
+    percentage: 85,
+  },
+  {
+    value: "3",
+    label: "Channels Secured",
+    description: "Calls, SMS, WhatsApp",
+    percentage: 100,
+  },
+  {
+    value: "50+",
+    label: "Advisory Patterns Mapped",
+    percentage: 75,
+  },
+]
+
+export default function HomePage() {
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-[#0B0F14] text-white overflow-x-hidden">
+      {/* Background Grid */}
+      <div className="fixed inset-0 bg-grid opacity-30 pointer-events-none" />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      {/* Header */}
+      <header className="relative z-10 px-4 sm:px-6 lg:px-8 py-6">
+        <nav
+          className="flex items-center justify-between max-w-7xl mx-auto"
+          role="navigation"
+          aria-label="Main navigation"
+        >
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
+            <h1 className="text-2xl font-bold text-glow-cyan">ScamShield</h1>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <Button
+              variant="outline"
+              asChild
+              className="border-white/20 text-white hover:bg-white/10 hover:border-white/40 focus-visible:ring-2 focus-visible:ring-[#00E5FF] transition-all duration-300 bg-transparent"
+            >
+              <Link
+                href="https://github.com/Anonymus-Coder2403/CyberSentinel-1w"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2"
+              >
+                <Github className="w-4 h-4" aria-hidden="true" />
+                <span>GitHub</span>
+              </Link>
+            </Button>
+          </motion.div>
+        </nav>
+      </header>
+
+      <main>
+        {/* Hero Section */}
+        <motion.section
+          className="relative px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-120px)] flex items-center"
+          initial="hidden"
+          animate="visible"
+          variants={motionPresets.sectionReveal}
+        >
+          <div className="max-w-7xl mx-auto w-full">
+            <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 justify-center items-center min-h-[60vh]">
+              <motion.div
+                variants={motionPresets.staggerContainer}
+                className="text-center flex flex-col justify-center items-center"
+              >
+                <motion.h1
+                  variants={motionPresets.fadeUp}
+                  className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance text-glow-cyan max-w-xl mx-auto mb-6 mt-4 px-0 py-0 text-center"
+                >
+                  AI Scam Shield 
+
+                </motion.h1>
+
+                <motion.p
+                  variants={motionPresets.fadeUp}
+                  className="text-lg sm:text-xl text-white/80 text-pretty mb-8 max-w-xl mx-auto text-center"
+                >
+                  Real-time RAG-powered LLM protection against fraud, threat, and scam calls.
+                </motion.p>
+
+                <motion.div
+                  variants={motionPresets.fadeUp}
+                  className="flex flex-col sm:flex-row gap-4 justify-center items-center"
+                >
+                  <Button
+                    size="lg"
+                    asChild
+                    className="bg-[#00E5FF] text-[#0B0F14] hover:bg-[#00E5FF]/90 glow-cyan font-semibold px-8 py-3 w-full sm:w-auto focus-visible:ring-2 focus-visible:ring-[#00E5FF] transition-all duration-300"
+                  >
+                    <Link href="/demo">Try Demo</Link>
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    asChild
+                    className="border-white/20 text-white hover:bg-white/10 hover:border-white/40 px-8 py-3 w-full sm:w-auto focus-visible:ring-2 focus-visible:ring-[#00E5FF] transition-all duration-300 bg-transparent"
+                  >
+                    <Link
+                      href="https://github.com/Anonymus-Coder2403/CyberSentinel-1w"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View GitHub
+                    </Link>
+                  </Button>
+                </motion.div>
+              </motion.div>
+
+              <motion.div
+                variants={motionPresets.scaleIn}
+                transition={{ delay: 0.3 }}
+                className="flex justify-center lg:justify-center"
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#00E5FF]/20 to-[#7C4DFF]/20 rounded-full blur-3xl" />
+                  <HeroArt />
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* Features Section */}
+        <motion.section
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportSettings}
+          variants={motionPresets.sectionReveal}
+        >
+          <Section
+            title="Advanced Protection Features"
+            subtitle="Comprehensive security across all communication channels"
           >
-            Read our docs
-          </a>
-        </div>
+            <motion.div
+              variants={motionPresets.staggerContainer}
+              className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+            >
+              {features.map((feature, index) => (
+                <motion.div key={index} variants={motionPresets.fadeUp}>
+                  <FeatureCard {...feature} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </Section>
+        </motion.section>
+
+        {/* How It Works Section */}
+        <motion.section
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportSettings}
+          variants={motionPresets.sectionReveal}
+        >
+          <Section title="How It Works" subtitle="5-step intelligent protection process">
+            <motion.div variants={motionPresets.staggerContainer} className="space-y-6">
+              {/* Desktop: Horizontal Timeline */}
+              <div className="hidden lg:flex items-center justify-between relative">
+                <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-[#00E5FF] to-[#7C4DFF] -translate-y-1/2" />
+                {workflowSteps.map((step, index) => (
+                  <motion.div
+                    key={index}
+                    variants={motionPresets.fadeUp}
+                    className="relative bg-[#0B0F14] px-4 py-2 rounded-2xl border border-white/10 backdrop-blur-sm glow-cyan"
+                  >
+                    <div className="absolute -top-2 left-1/2 w-4 h-4 bg-[#00E5FF] rounded-full -translate-x-1/2 glow-cyan" />
+                    <span className="text-sm font-medium text-white">{step}</span>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Mobile: Vertical List */}
+              <div className="lg:hidden space-y-4">
+                {workflowSteps.map((step, index) => (
+                  <motion.div
+                    key={index}
+                    variants={motionPresets.fadeUp}
+                    className="flex items-center gap-4 p-4 rounded-2xl border border-white/10 backdrop-blur-sm bg-white/5 hover:bg-white/10 transition-colors duration-300"
+                  >
+                    <div className="w-8 h-8 bg-[#00E5FF] rounded-full flex items-center justify-center text-[#0B0F14] font-bold text-sm glow-cyan">
+                      {index + 1}
+                    </div>
+                    <span className="font-medium text-white">{step}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </Section>
+        </motion.section>
+
+        {/* KPIs Section */}
+        <motion.section
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportSettings}
+          variants={motionPresets.sectionReveal}
+        >
+          <Section title="Performance Metrics" subtitle="Real-time protection statistics">
+            <motion.div
+              variants={motionPresets.staggerContainer}
+              className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+            >
+              {kpis.map((kpi, index) => (
+                <motion.div key={index} variants={motionPresets.fadeUp}>
+                  <KpiRing {...kpi} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </Section>
+        </motion.section>
+
+        {/* Final CTA Section */}
+        <motion.section
+          className="relative px-4 sm:px-6 lg:px-8 py-16 sm:py-24"
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportSettings}
+          variants={motionPresets.sectionReveal}
+        >
+          <div className="max-w-4xl mx-auto text-center">
+            <motion.div variants={motionPresets.staggerContainer} className="space-y-8">
+              <motion.h2
+                variants={motionPresets.fadeUp}
+                className="text-3xl sm:text-4xl lg:text-5xl font-bold text-balance text-glow-cyan"
+              >
+                Pause, Verify, Act — Stay Scam Free.
+              </motion.h2>
+
+              <motion.div variants={motionPresets.fadeUp}>
+                <Button
+                  size="lg"
+                  asChild
+                  className="bg-[#00E5FF] text-[#0B0F14] hover:bg-[#00E5FF]/90 glow-cyan font-semibold px-12 py-4 text-lg w-full sm:w-auto focus-visible:ring-2 focus-visible:ring-[#00E5FF] transition-all duration-300"
+                >
+                  <Link href="/demo">Try ScamShield Demo</Link>
+                </Button>
+              </motion.div>
+            </motion.div>
+          </div>
+        </motion.section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* Footer */}
+      <footer className="relative px-4 sm:px-6 lg:px-8 py-12 border-t border-white/10" role="contentinfo">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-6">
+            <div className="text-2xl font-bold text-glow-cyan">ScamShield</div>
+
+            <nav className="flex flex-wrap justify-center gap-6" role="navigation" aria-label="Footer navigation">
+              <Link
+                href="https://github.com/Anonymus-Coder2403/CyberSentinel-1w"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/70 hover:text-white transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#00E5FF] rounded px-2 py-1"
+              >
+                GitHub
+              </Link>
+              <Link
+                href="/docs"
+                className="text-white/70 hover:text-white transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#00E5FF] rounded px-2 py-1"
+              >
+                Docs
+              </Link>
+              <Link
+                href="/contact"
+                className="text-white/70 hover:text-white transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#00E5FF] rounded px-2 py-1"
+              >
+                Contact
+              </Link>
+            </nav>
+          </div>
+
+          <div className="mt-8 pt-8 border-t border-white/10 text-center text-white/60">
+            <p>© 2025 Team Jugaar_Dev. Built with ❤️ at HackShastra.</p>
+          </div>
+        </div>
       </footer>
     </div>
-  );
+  )
 }

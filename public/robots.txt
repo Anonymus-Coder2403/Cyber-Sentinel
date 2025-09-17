@@ -1,0 +1,26 @@
+# Robots.txt for AI Scam Shield
+User-agent: *
+Allow: /
+
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /private/
+Disallow: /_next/
+Disallow: /static/
+
+# Allow important crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+# Sitemap location
+Sitemap: https://scamshield.app/sitemap.xml
+
+# Crawl delay for respectful crawling
+Crawl-delay: 1
