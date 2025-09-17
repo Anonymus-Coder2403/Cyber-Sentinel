@@ -1,0 +1,276 @@
+{
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "SAFE_OTP_TEMPLATE",
+      "priority": 101,
+      "when": {
+        "channel": ["sms", "whatsapp", "call"],
+        "regex": [
+          "(?i)\\b(otp|one[-\\s]?time\\s?password|verification code)\\b.*\\b(do not share|don'?t share|never share)\\b",
+          "(?i)\\byour\\s+(otp|verification code)\\b.*\\bis\\b.*\\d{4,8}.*\\b(do not share|don'?t share|never share)\\b"
+        ]
+      },
+      "then": {
+        "risk_level": "Low",
+        "confidence": 0.4,
+        "reasons": [
+          { "code": "SAFE_TEMPLATE", "detail": "Looks like a one-time code with 'do not share' disclaimer" }
+        ],
+        "advice": ["This appears to be a standard OTP notification. Never share it with anyone."],
+        "notify_template": "ℹ️ OTP notification detected. Keep it private; do not share."
+      }
+    },
+    {
+      "id": "OTP_REQ_BANK",
+      "priority": 100,
+      "when": {
+        "channel": ["call", "sms", "whatsapp"],
+        "lang": ["en", "hi", "hinglish"],
+        "regex": [
+          "(?i)\\b(share|tell|give|provide|send|enter|type)\\b.{0,40}\\b(otp|one[-\\s]?time\\s?password|verification code|cvv|pin)\\b",
+          "(?i)\\b(otp|one[-\\s]?time\\s?password|verification code|cvv|pin)\\b.{0,40}\\b(share|tell|give|provide|send|enter|type)\\b"
+        ]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.92,
+        "reasons": [
+          { "code": "OTP_REQ", "detail": "Explicit request to share OTP/PIN/CVV" },
+          { "code": "SPOOF_AUTH", "detail": "Likely impersonation (bank/official)" }
+        ],
+        "advice": [
+          "Never share OTP, PIN or CVV",
+          "Call your bank’s official helpline 1800-XXXX",
+          "Hang up and verify via official app"
+        ],
+        "kb_refs": ["CERT-In-OTP-2023-07", "RBI-KYC-Scam-2024-02"],
+        "notify_template": "⚠️ Possible scam: OTP/CVV requested. Do NOT share. Call official helpline."
+      }
+    },
+    {
+      "id": "KYC_UPDATE_LINK",
+      "priority": 98,
+      "when": {
+        "channel": ["sms", "whatsapp"],
+        "regex": [
+          "(?i)\\bkyc\\b.{0,20}\\b(expired|expire|verification|pending|update)\\b",
+          "(?i)\\b(update|verify)\\b.{0,30}\\bkyc\\b",
+          "(?i)\\b(click|tap|open)\\b.{0,15}\\b(link|here)\\b"
+        ]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.9,
+        "reasons": [
+          { "code": "KYC_BAIT", "detail": "KYC urgency used as lure" },
+          { "code": "LINK_SHARE", "detail": "Call-to-action with link" }
+        ],
+        "advice": [
+          "Do not open links from SMS/WA",
+          "Update KYC only inside official bank app/website",
+          "Report to bank"
+        ],
+        "kb_refs": ["RBI-KYC-Scam-2024-02"],
+        "notify_template": "⚠️ KYC bait detected. Link ना खोलें — सिर्फ official app/website में KYC करें."
+      }
+    },
+    {
+      "id": "BILL_DISCONNECTION",
+      "priority": 97,
+      "when": {
+        "channel": ["call", "sms", "whatsapp"],
+        "contains": ["electricity will be disconnected", "bijli ka connection kat jayega", "power disconnection tonight", "immediate payment to avoid disconnection"]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.89,
+        "reasons": [
+          { "code": "THREAT", "detail": "Threat of service disconnection" },
+          { "code": "PAY_REQ", "detail": "Demands immediate payment" }
+        ],
+        "advice": ["Don’t pay from links/shared numbers", "Verify due status on DISCOM official portal/app", "Call DISCOM helpline"],
+        "kb_refs": ["CERT-In-Utility-Scam-2024-04"],
+        "notify_template": "⚠️ Disconnection threat scam suspected. Official portal पर ही verify/pay करें."
+      }
+    },
+    {
+      "id": "COURIER_CUSTOMS",
+      "priority": 96,
+      "when": {
+        "channel": ["call", "sms", "whatsapp"],
+        "contains": ["courier held at customs", "parcel detained", "package stopped", "pay customs", "aadhaar verify to release"]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.86,
+        "reasons": [
+          { "code": "SPOOF_AUTH", "detail": "Impersonation: customs/courier" },
+          { "code": "PAY_REQ", "detail": "Demands fee to release parcel" }
+        ],
+        "advice": ["Track shipments via official courier tracking only", "Do not share Aadhaar/OTP", "Contact courier official support"],
+        "kb_refs": ["CERT-In-Parcel-Scam-2023-11"],
+        "notify_template": "⚠️ Courier/customs scam likely. Official tracking ही use करें; OTP/fees share न करें."
+      }
+    },
+    {
+      "id": "JOB_TASK_FRAUD",
+      "priority": 95,
+      "when": {
+        "channel": ["whatsapp", "sms"],
+        "contains": ["part-time job", "easy earnings", "like and earn", "telegram task", "amazon rating job", "work from home payout"]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.84,
+        "reasons": [
+          { "code": "ADVANCE_FEE", "detail": "Upfront recharge/top-up demands" },
+          { "code": "SOCIAL_ENGINEERING", "detail": "Manipulative payouts promise" }
+        ],
+        "advice": ["Avoid sending money for ‘activation’", "Report the number/group", "Use verified job portals only"],
+        "kb_refs": ["CERT-In-Job-Scam-2024-01"],
+        "notify_template": "⚠️ Job/task scam pattern. Activation/top-up मत भेजें."
+      }
+    },
+    {
+      "id": "INSTANT_LOAN_APP",
+      "priority": 94,
+      "when": {
+        "channel": ["whatsapp", "sms", "call"],
+        "contains": ["instant loan", "low interest", "koi documents nahi", "only aadhaar pan", "download app for loan", "processing fee upfront"]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.85,
+        "reasons": [
+          { "code": "ADVANCE_FEE", "detail": "Processing fee upfront" },
+          { "code": "DATA_HARVEST", "detail": "Risky app data access" }
+        ],
+        "advice": ["Never pay processing fees upfront", "Use RBI-registered lenders", "Uninstall suspicious apps"],
+        "kb_refs": ["RBI-InstantLoan-2023-10"],
+        "notify_template": "⚠️ Instant loan lure. RBI-registered lenders ही use करें; upfront fee न दें."
+      }
+    },
+    {
+      "id": "PHISH_URL_REGEX",
+      "priority": 88,
+      "when": {
+        "channel": ["sms", "whatsapp"],
+        "regex": [
+          "(http|https):\\/\\/(?:[a-z0-9\\-]+\\.){0,2}(?:kyc|bank|refund|secure|verify)[a-z0-9\\-]*\\.(?:xyz|top|live|click|link|casa|icu)(?:\\/\\S*)?"
+        ]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.88,
+        "reasons": [
+          { "code": "LINK_SHARE", "detail": "Suspicious domain pattern in URL" }
+        ],
+        "advice": ["Do not open the link", "Use official bookmarked sites only"],
+        "kb_refs": ["CERT-In-URL-Patterns-2024-05"],
+        "notify_template": "⚠️ Suspicious URL detected. Link न खोलें."
+      }
+    },
+    {
+      "id": "PHISH_SHORTLINK",
+      "priority": 87,
+      "when": {
+        "channel": ["sms", "whatsapp"],
+        "regex": [
+          "(?i)\\b(bit\\.ly|tinyurl\\.com|cutt\\.ly|t\\.co|is\\.gd|soo\\.gd|s\\.md|ow\\.ly|rb\\.gy|rebrand\\.ly)\\/\\w+"
+        ]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.82,
+        "reasons": [{ "code": "SHORTLINK", "detail": "URL shortener obscures destination" }],
+        "advice": ["Avoid shortened links; navigate manually to official website/app"],
+        "notify_template": "⚠️ Obfuscated short link detected. Do not open."
+      }
+    },
+    {
+      "id": "PHISH_SUSPICIOUS_TLDS",
+      "priority": 86,
+      "when": {
+        "channel": ["sms", "whatsapp"],
+        "regex": [
+          "(?i)(http|https):\\/\\/(?:[a-z0-9\\-]+\\.){0,3}(?:kyc|bank|refund|secure|verify|support|unlock)[a-z0-9\\-]*\\.(?:xyz|top|live|click|link|casa|icu|cam|rest|app|monster|zip|mov|lol|quest)(?:\\/\\S*)?"
+        ]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.88,
+        "reasons": [{ "code": "SUS_TLD", "detail": "Suspicious TLD with financial keywords" }],
+        "advice": ["Do not open the link", "Use only bookmarked/official domains"],
+        "notify_template": "⚠️ Suspicious domain detected. Link न खोलें."
+      }
+    },
+    {
+      "id": "PHISH_IP_URL",
+      "priority": 85,
+      "when": {
+        "channel": ["sms", "whatsapp"],
+        "regex": [
+          "(?i)(http|https):\\/\\/(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d{2,5})?(?:\\/\\S*)?"
+        ]
+      },
+      "then": {
+        "risk_level": "High",
+        "confidence": 0.85,
+        "reasons": [{ "code": "RAW_IP", "detail": "Raw IP used instead of domain" }],
+        "advice": ["Avoid raw-IP links; use official domains only"],
+        "notify_template": "⚠️ Raw IP link detected. High phishing risk."
+      }
+    },
+    {
+  "id": "BANK_CARD_OTP_RENEWAL",
+  "priority": 99,
+  "when": {
+    "channel": ["call", "sms", "whatsapp"],
+    "contains": [
+      "debit card expired",
+      "credit card expired",
+      "card is expired",
+      "renew card",
+      "renew debit card",
+      "renew credit card",
+      "renew tell the otp",
+      "otp sent on number",
+      "share otp to renew",
+      "card renewal otp"
+    ]
+  },
+  "then": {
+    "risk_level": "High",
+    "confidence": 0.91,
+    "reasons": [
+      { "code": "CARD_OTP_RENEWAL", "detail": "Card renewal scam using OTP" },
+      { "code": "SPOOF_AUTH", "detail": "Impersonating bank for debit/credit card renewal" }
+    ],
+    "advice": [
+      "Banks never ask OTP for card renewal",
+      "Renew/replace card only inside official bank app/website",
+      "Do not share OTP even if caller claims to be bank"
+    ],
+    "kb_refs": ["RBI-Card-Scam-2025-01"],
+    "notify_template": "⚠️ Debit/Credit card renewal scam detected. OTP कभी share न करें — केवल official bank channels use करें."
+  }
+},
+    {
+      "id": "DEFAULT_FALLBACK",
+      "priority": 0,
+      "when": {
+        "channel": ["call", "sms", "whatsapp"]
+      },
+      "then": {
+        "risk_level": "Low",
+        "confidence": 0.3,
+        "reasons": [
+          { "code": "NO_MATCH", "detail": "No suspicious pattern matched" }
+        ],
+        "advice": ["Stay cautious", "Report if unsure"],
+        "notify_template": "ℹ️ No known risk patterns. Stay alert."
+      }
+    }
+  ]
+}
